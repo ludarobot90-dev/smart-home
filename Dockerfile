@@ -52,7 +52,7 @@ RUN apt-get update; \
     apt-get install -y --no-install-recommends \
       libpq5 \
       ca-certificates \
-      postgresql-client-15 \
+      postgresql-client-17 \
       iputils-ping; \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 RUN update-ca-certificates
