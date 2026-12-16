@@ -35,7 +35,7 @@ target "image" {
     "org.opencontainers.image.version": "${RELEASE_VERSION}"
   }
 
-  tags = ["e154/smart-home-server:${RELEASE_VERSION}", "e154/smart-home-server:latest"]
+  tags = ["ludarobot90-dev/smart-home-server:${RELEASE_VERSION}", "ludarobot90-dev/smart-home-server:latest"]
 }
 
 target "image-local" {
