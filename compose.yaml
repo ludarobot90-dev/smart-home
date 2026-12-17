@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg17
+    restart: always
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db/scripts:/docker-entrypoint-initdb.d
+    environment:
+      POSTGRES_PASSWORD: smart_home
+      POSTGRES_USER: smart_home
+      POSTGRES_DB: smart_home
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d smart_home -U smart_home" ]
+      interval: 10s
+      timeout: 10s
+  smart-home-server:
+    image: e154/smart-home-server:latest
+    restart: always
+    environment:
+      PG_USER: smart_home
+      PG_PASS: smart_home
+    stdin_open: true
+    volumes:
+      - /opt/smart-home/conf:/conf
+      - /opt/smart-home/data:/data
+      - /opt/smart-home/snapshots:/snapshots
+    tty: true
+    links:
+      - postgres:postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+      - "1883:1883"
+  zigbee2mqtt:
+    container_name: z2m
+    image: ghcr.io/koenkk/zigbee2mqtt:latest
+    restart: unless-stopped
+    links:
+      - smart-home-server:smart-home-server
+    volumes:
+      - ./zigbee2mqtt/data:/app/data
+      - /run/udev:/run/udev:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      # Frontend port
+      - 8081:8080/tcp
+    environment:
+      - TZ=Europe/Saratov
+    devices:
+      - /dev/ttyS5:/dev/ttyACM0
+    group_add:
+      - dialout
+    user: 1000:1000
+
+volumes:
+  db-data:
